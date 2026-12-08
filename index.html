@@ -47,7 +47,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #spd{min-width:62px;text-align:center;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .sep{width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 3px}
 .hideP #pbox,.hideP #pctl{opacity:0;pointer-events:none}
-#side{position:absolute;right:6px;top:calc(var(--top) + var(--ph) + 70px);display:flex;flex-direction:column;gap:8px;transition:opacity .2s}
+#side{position:absolute;right:6px;top:calc(var(--top) + var(--ph) + 66px);display:flex;flex-direction:column;gap:5px;transition:opacity .2s}
 #side button{width:60px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;text-shadow:0 1px 3px #000}
 #side svg{width:42px;height:42px;padding:9px;border-radius:50%;background:rgba(0,0,0,.42)}
 #side button.on svg{color:#000;background:var(--y)}
@@ -134,6 +134,18 @@ input[type=range]{width:100%;accent-color:var(--y);height:30px}
 .acts .btn{height:52px;font-size:16px}
 #toast{position:fixed;left:50%;bottom:calc(var(--bot) + 160px);transform:translate(-50%,20px);background:rgba(30,30,30,.95);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:86vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.tcard{display:grid;gap:3px;text-align:left;padding:12px;border-radius:14px;background:#000;border:2px solid #000;align-content:start;min-height:96px}
+.tcard.on{border-color:var(--y)}.tcard small{color:var(--mut);font-size:13px}.tcard span{font-size:12px;color:var(--y)}
+.tsec{grid-column:1/-1;margin:8px 0 0;font-size:13px;font-weight:700;color:var(--mut)}
+#welcome{position:fixed;inset:0;z-index:50;background:#000;overflow:auto;padding:calc(var(--top) + 32px) 20px calc(var(--bot) + 24px)}
+.wbox{max-width:520px;margin:0 auto}.wbox h1{font-size:30px;line-height:1.1;margin:0 0 10px}.wbox p{color:var(--mut);margin:0 0 20px}
+#wList{display:grid;gap:10px}#wList button{display:grid;gap:2px;text-align:left;padding:16px;border-radius:16px;background:var(--card)}#wList small{color:var(--mut)}
+#wList button:active{background:var(--card2)}
+.fxrow{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 40px;gap:6px;align-items:center;margin:6px 0}
+.fxrow select{height:44px;background:#000;color:#fff;border:1px solid #3a3a3c;border-radius:10px;padding:0 6px;font:15px Inter,sans-serif;width:100%}
+.fxt{height:44px;border-radius:10px;background:var(--card2);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.fxdel{height:44px;border-radius:10px;background:var(--card2);font-size:22px}
 @media (prefers-reduced-motion:reduce){.sheet,#bRec i{transition:none}.bar.busy i{animation:none;width:100%!important}}
 </style>
 </head>
@@ -155,6 +167,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:30px}
     <button data-a="rewind" aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
   </div>
   <div id="side">
+    <button id="bTpl"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Plantillas</button>
     <button id="bBeauty"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Belleza</button>
     <button id="bTimer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span id="tLbl">3 s</span></button>
     <button id="bMirror"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7L3 17h5zM16 7l5 10h-5z"/></svg>Espejo</button>
@@ -173,6 +186,21 @@ input[type=range]{width:100%;accent-color:var(--y);height:30px}
 </div>
 <div id="scrim"></div>
 
+<div class="sheet" id="shTpl" role="dialog" aria-label="Plantillas">
+  <div class="grab"></div>
+  <h2>Plantillas <button class="btn pri" data-close>Listo</button></h2>
+  <div class="chips" id="tNiches"></div>
+  <div id="tList" class="tgrid"></div>
+  <button class="btn" id="tUse" hidden style="width:100%;margin-top:12px"></button>
+  <span class="note" style="margin-top:8px">Cada plantilla prepara la música, los subtítulos, el filtro y los efectos. Todo se puede cambiar después en el editor.</span>
+</div>
+<div id="welcome" hidden>
+  <div class="wbox">
+    <h1>¿Qué tipo de videos haces?</h1>
+    <p>Así te mostramos primero las plantillas, la música y las ideas que más te sirven. Puedes cambiarlo cuando quieras.</p>
+    <div id="wList"></div>
+  </div>
+</div>
 <div class="sheet" id="shScript" role="dialog" aria-label="Guion">
   <div class="grab"></div>
   <h2>Tu guion <button class="btn pri" data-close>Listo</button></h2>
@@ -205,7 +233,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:30px}
   </div>
   <div class="pvwrap"><canvas id="pv" width="540" height="960"></canvas><div id="pvPlay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
   <div class="scrub"><span id="eCur">0:00</span><input type="range" id="eScrub" min="0" max="1000" value="0"><span id="eDur">0:00</span></div>
-  <div class="tabs"><button class="tab on" data-t="subs">Subtítulos</button><button class="tab" data-t="music">Música</button><button class="tab" data-t="voice">Voz</button><button class="tab" data-t="look">Imagen</button><button class="tab" data-t="hair">Cabello</button><button class="tab" data-t="text">Texto</button></div>
+  <div class="tabs"><button class="tab on" data-t="subs">Subtítulos</button><button class="tab" data-t="fx">Efectos</button><button class="tab" data-t="music">Música</button><button class="tab" data-t="voice">Voz</button><button class="tab" data-t="look">Imagen</button><button class="tab" data-t="hair">Cabello</button><button class="tab" data-t="text">Texto</button></div>
   <div class="panel" id="p-subs">
     <div class="field"><label>Qué texto mostrar</label><div class="chips" id="capSrc"></div></div>
     <div class="card" id="asrCard" hidden><p id="asrMsg"></p><div class="bar" id="asrBar" hidden><i></i></div><button class="btn pri" id="asrGo" hidden>Crear subtítulos de mi voz</button></div>
@@ -214,6 +242,15 @@ input[type=range]{width:100%;accent-color:var(--y);height:30px}
     <div class="field"><label>Posición</label><div class="chips" id="capPos"></div></div>
     <div class="field"><label>Tamaño <b id="lCapSize"></b></label><input type="range" id="rCapSize" min=".6" max="1.6" step=".05"></div>
     <div class="field"><label>Sincronía (si van adelantados o atrasados) <b id="lCapOff"></b></label><input type="range" id="rCapOff" min="-1.5" max="1.5" step=".1"></div>
+  </div>
+  <div class="panel" id="p-fx" hidden>
+    <button class="toggle" id="tFx"><span>Efectos automáticos<span class="note">Coloca transiciones y sonidos en las pausas de tu voz para que el video no sea monótono.</span></span><i class="sw"></i></button>
+    <div class="field"><label>Estilo</label><div class="chips" id="fxStyle"></div></div>
+    <div class="field"><label>Cantidad</label><div class="chips" id="fxDens"></div></div>
+    <div class="btns"><button class="btn" id="fxRedo">Volver a detectar</button><button class="btn" id="fxAdd">+ Agregar aquí</button></div>
+    <div class="field"><label>Volumen de los sonidos <b id="lSfx"></b></label><input type="range" id="rSfx" min="0" max="1" step=".01"></div>
+    <span class="note" style="margin-bottom:6px">Toca el tiempo para ver ese efecto. Cambia el efecto o el sonido, o quítalo con ×.</span>
+    <div id="fxList"></div>
   </div>
   <div class="panel" id="p-music" hidden>
     <div class="field"><label>¿De qué es tu video?</label><div class="chips" id="mCats"></div></div>
@@ -278,7 +315,7 @@ Cuando sientas que no puedes más, recuerda que no estás solo. Dios no se ha ol
 
 Si esta reflexión te bendijo, compártela con alguien que la necesite hoy, y sígueme para más.`;
 const S=Object.assign({script:SAMPLE,speed:5,font:30,mirror:true,filter:'natural',timer:3,beauty:'natural',bv:{smooth:.4,light:.25,warm:.1,sharp:.2},showP:true,
-  capOn:true,capStyle:'pop',capPos:'mid',capSize:1,capOff:0,capSrc:'voz',track:'quietud',mcat:'reflexion',mvol:.3,vvol:1,vpre:'estudio',vden:true,vlev:true,hairAmt:0,hairTone:'auto'},store.get('s',{}));
+  capOn:true,capStyle:'pop',capPos:'mid',capSize:1,capOff:0,capSrc:'voz',track:'quietud',mcat:'calma',mvol:.3,vvol:1,vpre:'estudio',vden:true,vlev:true,hairAmt:0,hairTone:'auto',niche:'',tpl:'',fxOn:true,fxStyle:'dinamico',fxDens:'normal',sfxVol:.6},store.get('s',{}));
 const save=()=>store.set('s',S);
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -500,45 +537,45 @@ function drum(c,o,kind,t,v){
 const DR={soft:{k:'x.......x.......',r:'....x.......x...'},four:{k:'x...x...x...x...',s:'....x.......x...',h:'..x...x...x...x.'},lofi:{k:'x......x..x.....',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.'},
  pop:{k:'x.....x.x.......',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.'},trap:{k:'x......x..x.....',s:'........x.......',h:'xxxxxxxxxxxxx.xx'},
  dembow:{k:'x...x...x...x...',s:'...x..x....x..x.',h:'x.x.x.x.x.x.x.x.'},epic:{k:'x.....x...x.....',s:'....x.......x...'},bells:{k:'x.......x.......',h:'xxxxxxxxxxxxxxxx'}};
-const CATS=[['reflexion','Reflexión y oración'],['adoracion','Adoración'],['predica','Predicación'],['emotivo','Testimonio'],['motiva','Motivación'],['tutorial','Tutorial'],['vlog','Vlog alegre'],['negocio','Ventas y negocios'],['urbano','Urbano'],['calma','Calma'],['navidad','Navidad']];
+const CATS=[['calma','Calma y piano'],['emotivo','Emotivo'],['inspira','Inspirador'],['alegre','Alegre'],['energia','Energía'],['corporativo','Corporativo'],['fondo','Fondo discreto'],['urbano','Urbano y lo-fi'],['adoracion','Adoración'],['navidad','Navidad']];
 const A=(i,e,p,v,o)=>({t:'arp',i,e,p,v,o}),CH=(i,at,v,o)=>({t:'chord',i,at,v,o}),ME=(i,e,d,v,o)=>({t:'mel',i,e,d,v,o}),SU=(i,v,o)=>({t:'sus',i,v,o}),BA=(p,v)=>({t:'bass',p,v}),SP=(i,e,c,o,v)=>({t:'spark',i,e,c,o,v}),DRU=(s,v)=>({t:'drums',s,v}),SUB={t:'sub'};
 const P8=[0,1,2,3,2,1,2,1],PUP=[0,2,4,5,4,2],PSOFT=[0,2,1,2,3,2,1,2];
 const TRACKS=[
- ['reflexion','quietud','Quietud','Piano solo, muy suave',62,60,'1-5-6-4',[A('felt',2,PSOFT,.5)],.5],
- ['reflexion','gracia','Gracia','Piano y colchón cálido',66,67,'1-6-4-5',[A('piano',2,P8,.42),SU('pad',.9,-12)],.45],
- ['reflexion','presencia','En su presencia','Piano con cuerdas',58,62,'6-4-1-5',[CH('piano',[0,8],.45),ME('piano',4,.3,.5,12),SU('strings',.9)],.5],
- ['reflexion','amanecer','Amanecer','Piano brillante y campanitas',70,65,'1-5-6-3-4-1-4-5',[A('piano',2,PUP,.45),SP('bell',8,.5,24),SU('pad',.7)],.45],
- ['reflexion','paz','Paz interior','Piano lento con mucho espacio',54,60,'6-4-1-5',[ME('felt',4,.45,.55,12),CH('felt',[0],.35),SU('pad',.7)],.55],
- ['reflexion','noche','Oración nocturna','Coro suave y piano',50,62,'6-4-5-1',[SU('choir',.8),SU('pad',.7,-12),SP('felt',8,.6,12,.6)],.55],
- ['reflexion','esperanza','Esperanza','Piano que crece con cuerdas',72,58,'4-1-5-6',[A('piano',2,P8,.45),SU('strings',.9),BA('x.......x.......',.7)],.45],
- ['reflexion','salmos','Salmos','Caja musical y colchón',64,64,'1-4-6-5',[A('box',2,[0,1,2,1],.7,12),SU('pad',.8)],.5],
- ['reflexion','perdon','Perdón','Piano melancólico',60,65,'6-3-4-1',[CH('felt',[0,8],.4),ME('felt',2,.4,.5,12)],.5],
- ['reflexion','refugio','Refugio','Piano y cuerdas graves',56,63,'1-4-6-5',[A('felt',2,[0,2,4,2],.5),SU('strings',.8,-12)],.5],
- ['reflexion','silencio','Silencio','Solo notas de piano sueltas',48,60,'1-4-1-5',[ME('piano',4,.3,.45,0),SU('pad',.5,-12)],.6],
+ ['calma','quietud','Quietud','Piano solo, muy suave',62,60,'1-5-6-4',[A('felt',2,PSOFT,.5)],.5],
+ ['calma','gracia','Gracia','Piano y colchón cálido',66,67,'1-6-4-5',[A('piano',2,P8,.42),SU('pad',.9,-12)],.45],
+ ['adoracion','presencia','En su presencia','Piano con cuerdas',58,62,'6-4-1-5',[CH('piano',[0,8],.45),ME('piano',4,.3,.5,12),SU('strings',.9)],.5],
+ ['inspira','amanecer','Amanecer','Piano brillante y campanitas',70,65,'1-5-6-3-4-1-4-5',[A('piano',2,PUP,.45),SP('bell',8,.5,24),SU('pad',.7)],.45],
+ ['calma','paz','Paz interior','Piano lento con mucho espacio',54,60,'6-4-1-5',[ME('felt',4,.45,.55,12),CH('felt',[0],.35),SU('pad',.7)],.55],
+ ['adoracion','noche','Oración nocturna','Coro suave y piano',50,62,'6-4-5-1',[SU('choir',.8),SU('pad',.7,-12),SP('felt',8,.6,12,.6)],.55],
+ ['inspira','esperanza','Esperanza','Piano que crece con cuerdas',72,58,'4-1-5-6',[A('piano',2,P8,.45),SU('strings',.9),BA('x.......x.......',.7)],.45],
+ ['adoracion','salmos','Salmos','Caja musical y colchón',64,64,'1-4-6-5',[A('box',2,[0,1,2,1],.7,12),SU('pad',.8)],.5],
+ ['adoracion','perdon','Perdón','Piano melancólico',60,65,'6-3-4-1',[CH('felt',[0,8],.4),ME('felt',2,.4,.5,12)],.5],
+ ['calma','refugio','Refugio','Piano y cuerdas graves',56,63,'1-4-6-5',[A('felt',2,[0,2,4,2],.5),SU('strings',.8,-12)],.5],
+ ['calma','silencio','Silencio','Solo notas de piano sueltas',48,60,'1-4-1-5',[ME('piano',4,.3,.45,0),SU('pad',.5,-12)],.6],
  ['adoracion','adora','Adoración','Colchón, piano y bombo suave',72,64,'1-5-6-4',[SU('pad',1),CH('piano',[0,4,8,12],.32),DRU('soft',.6),BA('x.......x.......',.8)],.4],
  ['adoracion','aleluya','Aleluya','Piano, cuerdas y coro',76,62,'4-1-5-6',[A('piano',2,P8,.42),SU('strings',.9),SU('choir',.6),BA('x.......x.......',.7)],.45],
  ['adoracion','santo','Santo','Guitarra suave y colchón',68,67,'1-5-6-4',[A('pluck',2,P8,.55),SU('pad',.9)],.45],
  ['adoracion','fe','Fe que mueve','Adoración con ritmo',84,65,'6-4-1-5',[CH('piano',[0,6,8,14],.35),SU('pad',.8),DRU('pop',.6),BA('x..x....x..x....',.8)],.35],
  ['adoracion','rey','Rey de reyes','Épico, con cuerdas y tambores',70,62,'1-6-4-5',[SU('strings',1),CH('piano',[0,8],.4),DRU('epic',.8),BA('x.......x.......',.9)],.45],
  ['adoracion','gloria','Gloria','Coro y campanas, muy luminoso',66,67,'1-4-1-5',[SU('choir',.8),SU('pad',.6),SP('bell',4,.4,24)],.55],
- ['predica','palabra','Palabra','Fondo muy discreto, no distrae',60,60,'1-4-6-4',[SU('pad',.8)],.5],
- ['predica','ensenanza','Enseñanza','Piano tranquilo y constante',70,65,'1-5-4-5',[CH('felt',[0,8],.32),SU('pad',.6,-12)],.45],
- ['predica','devocional','Devocional','Guitarra y colchón',76,64,'1-6-4-5',[A('pluck',4,[0,2,1,2],.5),SU('pad',.7)],.45],
- ['predica','mensaje','Mensaje','Cuerdas suaves de fondo',58,62,'1-5-6-4',[SU('strings',.8,-12)],.5],
- ['emotivo','testimonio','Testimonio','Piano emotivo con cuerdas',66,60,'6-4-1-5',[ME('piano',2,.45,.5,12),CH('piano',[0],.38),SU('strings',.9)],.5],
- ['emotivo','gozo','Lágrimas de gozo','Cuerdas y piano',60,67,'4-5-3-6',[A('piano',2,PUP,.42),SU('strings',.9)],.5],
- ['emotivo','comienzo','Nuevo comienzo','Piano con ritmo ligero',88,62,'1-5-6-4',[A('piano',2,P8,.42),DRU('soft',.7),BA('x.......x.x.....',.8)],.4],
+ ['fondo','palabra','Discreto','Fondo muy suave, no distrae',60,60,'1-4-6-4',[SU('pad',.8)],.5],
+ ['fondo','ensenanza','Constante','Piano tranquilo y parejo',70,65,'1-5-4-5',[CH('felt',[0,8],.32),SU('pad',.6,-12)],.45],
+ ['fondo','devocional','Guitarra suave','Guitarra y colchón',76,64,'1-6-4-5',[A('pluck',4,[0,2,1,2],.5),SU('pad',.7)],.45],
+ ['fondo','mensaje','Cuerdas de fondo','Cuerdas suaves, casi imperceptibles',58,62,'1-5-6-4',[SU('strings',.8,-12)],.5],
+ ['emotivo','testimonio','Mi historia','Piano emotivo con cuerdas',66,60,'6-4-1-5',[ME('piano',2,.45,.5,12),CH('piano',[0],.38),SU('strings',.9)],.5],
+ ['emotivo','gozo','Lágrimas de alegría','Cuerdas y piano',60,67,'4-5-3-6',[A('piano',2,PUP,.42),SU('strings',.9)],.5],
+ ['inspira','comienzo','Nuevo comienzo','Piano con ritmo ligero',88,62,'1-5-6-4',[A('piano',2,P8,.42),DRU('soft',.7),BA('x.......x.x.....',.8)],.4],
  ['emotivo','recuerdos','Recuerdos','Caja musical nostálgica',72,65,'6-4-1-5',[A('box',2,PSOFT,.6,12),SU('strings',.6,-12)],.5],
- ['motiva','motivador','Motivador','Energía para tips y retos',120,60,'6-4-1-5',[DRU('four',1),SU('pad',.8),A('lead',1,P8,.8),BA('x.x.x.x.x.x.x.x.',.9)],.3],
- ['motiva','levantate','Levántate','Piano con bombo',124,65,'1-5-6-4',[CH('piano',[0,6,8,14],.4),DRU('four',1),BA('x...x...x...x...',.9)],.3],
- ['motiva','victoria','Victoria','Épico y poderoso',100,62,'6-4-1-5',[SU('strings',1),SU('choir',.7),DRU('epic',1),BA('x.......x.......',1)],.4],
- ['tutorial','pasos','Paso a paso','Ligero y limpio',100,67,'1-5-6-4',[A('pluck',2,P8,.5),DRU('pop',.5),BA('x.......x.......',.7)],.3],
- ['tutorial','claro','Claro y simple','Marimba alegre',110,60,'1-4-5-4',[A('mallet',2,PUP,.6),DRU('soft',.6),BA('x.......x.......',.7)],.3],
- ['vlog','positivo','Positivo','Alegre y luminoso',104,60,'1-5-6-4',[DRU('pop',.9),SU('pad',.6),A('pluck',2,P8,.5,12),BA('x.....x.x.......',.8)],.3],
- ['vlog','soleado','Día soleado','Guitarrita alegre',112,65,'1-5-4-5',[A('pluck',1,P8,.45),DRU('pop',.8),BA('x.....x.x.......',.8)],.3],
- ['vlog','lofi','Lo-fi tranquilo','Relajado, para hablar con calma',78,65,'2-5-1-6',[DRU('lofi',.8),CH('felt',[0,10],.4),BA('x.......x.x.....',.8)],.35,true],
- ['negocio','corporativo','Corporativo','Profesional y optimista',108,64,'1-5-6-4',[CH('piano',[0,6,8,14],.35),A('pluck',2,P8,.4,12),DRU('pop',.7),BA('x.......x.......',.8)],.3],
- ['negocio','emprende','Emprendedor','Moderno con energía',116,62,'6-4-1-5',[DRU('four',.9),A('lead',2,P8,.7),SU('pad',.7),BA('x.x.x.x.x.x.x.x.',.8)],.3],
+ ['energia','motivador','Motivador','Energía para tips y retos',120,60,'6-4-1-5',[DRU('four',1),SU('pad',.8),A('lead',1,P8,.8),BA('x.x.x.x.x.x.x.x.',.9)],.3],
+ ['energia','levantate','Levántate','Piano con bombo',124,65,'1-5-6-4',[CH('piano',[0,6,8,14],.4),DRU('four',1),BA('x...x...x...x...',.9)],.3],
+ ['inspira','victoria','Victoria','Épico y poderoso',100,62,'6-4-1-5',[SU('strings',1),SU('choir',.7),DRU('epic',1),BA('x.......x.......',1)],.4],
+ ['alegre','pasos','Paso a paso','Ligero y limpio',100,67,'1-5-6-4',[A('pluck',2,P8,.5),DRU('pop',.5),BA('x.......x.......',.7)],.3],
+ ['alegre','claro','Claro y simple','Marimba alegre',110,60,'1-4-5-4',[A('mallet',2,PUP,.6),DRU('soft',.6),BA('x.......x.......',.7)],.3],
+ ['alegre','positivo','Positivo','Alegre y luminoso',104,60,'1-5-6-4',[DRU('pop',.9),SU('pad',.6),A('pluck',2,P8,.5,12),BA('x.....x.x.......',.8)],.3],
+ ['alegre','soleado','Día soleado','Guitarrita alegre',112,65,'1-5-4-5',[A('pluck',1,P8,.45),DRU('pop',.8),BA('x.....x.x.......',.8)],.3],
+ ['urbano','lofi','Lo-fi tranquilo','Relajado, para hablar con calma',78,65,'2-5-1-6',[DRU('lofi',.8),CH('felt',[0,10],.4),BA('x.......x.x.....',.8)],.35,true],
+ ['corporativo','corporativo','Corporativo','Profesional y optimista',108,64,'1-5-6-4',[CH('piano',[0,6,8,14],.35),A('pluck',2,P8,.4,12),DRU('pop',.7),BA('x.......x.......',.8)],.3],
+ ['energia','emprende','Emprendedor','Moderno con energía',116,62,'6-4-1-5',[DRU('four',.9),A('lead',2,P8,.7),SU('pad',.7),BA('x.x.x.x.x.x.x.x.',.8)],.3],
  ['urbano','urbano','Urbano','Ritmo trap moderno',140,57,'1-1-6-7',[DRU('trap',.9),SU('pad',.6),SUB],.25],
  ['urbano','dembow','Ritmo latino','Dembow suave',92,60,'6-4-1-5',[DRU('dembow',.9),A('pluck',2,PUP,.4,12),SUB],.25],
  ['calma','ambiental','Ambiental','Suave, casi sin ritmo',66,62,'1-6-4-5',[SU('pad',.9),SP('bell',8,.4,24)],.6],
@@ -579,7 +616,7 @@ function playTrack(c,out,id,offset){
 const VOICE=[['off','Sin cambios','Tu voz tal como se grabó.',{}],
  ['natural','Natural','Limpia y clara, sin que se note el arreglo.',{hp:80,warm:1,mud:-2,pres:2,air:1.5,thr:-20,ratio:2.5,make:2}],
  ['estudio','Estudio','Como grabada con micrófono profesional: cálida, cercana y pareja.',{hp:90,warm:2.5,mud:-3.5,pres:4,air:3,thr:-26,ratio:4,make:5}],
- ['predica','Iglesia','Voz de estudio con un eco suave, como en un templo.',{hp:90,warm:2,mud:-3,pres:3.5,air:2,thr:-24,ratio:3.5,make:4,rev:.2}],
+ ['predica','Auditorio','Voz de estudio con un eco suave, como en un salón grande o un templo.',{hp:90,warm:2,mud:-3,pres:3.5,air:2,thr:-24,ratio:3.5,make:4,rev:.2}],
  ['podcast','Podcast','Muy presente y firme, para hablar de cerca.',{hp:100,warm:3.5,mud:-4,pres:5,air:2,thr:-30,ratio:6,make:7}]];
 const RN_SIMD=new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]);
 const RN=new WeakMap();
@@ -746,7 +783,7 @@ function hairStatus(){
 }
 
 /* ---------- Editor ---------- */
-const ED={blob:null,url:'',caps:[],scriptCaps:[],voiceCaps:null,dur:0,look:null,mirror:false,audio16:null,norm:1,asr:'',hair:null};
+const ED={blob:null,url:'',caps:[],scriptCaps:[],voiceCaps:null,dur:0,look:null,mirror:false,audio16:null,norm:1,asr:'',hair:null,fx:[],pauses:[]};
 const ev=document.createElement('video');ev.playsInline=true;ev.setAttribute('playsinline','');
 const pv=$('#pv'),pc=pv.getContext('2d'),pgl=document.createElement('canvas');pgl.width=540;pgl.height=960;const drawPGL=makeGL(pgl);
 let stopPrev=()=>{},prevBus=null,evSrc=null,evChain=null;
@@ -757,19 +794,19 @@ async function wireEditorAudio(){
 }
 async function openEditor(blob,scriptCaps,look,mirror){
   if(ED.url)URL.revokeObjectURL(ED.url);job++;
-  Object.assign(ED,{blob,url:URL.createObjectURL(blob),scriptCaps,voiceCaps:null,dur:recDur,look,mirror,hair:{amt:S.hairAmt,tone:S.hairTone}});face.col=null;face.ok=false;face.p=null;if(S.hairAmt>0)faceLandmarker();
+  Object.assign(ED,{blob,url:URL.createObjectURL(blob),scriptCaps,voiceCaps:null,dur:recDur,look,mirror,fx:[],pauses:[],hair:{amt:S.hairAmt,tone:S.hairTone}});face.col=null;face.ok=false;face.p=null;if(S.hairAmt>0)faceLandmarker();
   ED.caps=S.capSrc==='voz'?[]:scriptCaps;
   ev.src=ED.url;ev.load();editorOpen=true;$('#editor').hidden=false;$('#pvPlay').hidden=false;
   ev.onloadedmetadata=()=>{if(ev.duration===Infinity){ev.currentTime=1e7;ev.ontimeupdate=()=>{ev.ontimeupdate=null;ev.currentTime=0.01}}else ev.currentTime=0.01};
   $('#eDur').textContent=fmt(ED.dur);asrUI(store.get('asrReady',false)?'loading':'idle');renderEditor();
-  await prepAudio(blob);await wireEditorAudio();
+  await prepAudio(blob);ED.pauses=detectPauses(ED.audio16);ED.fx=autoFx();renderFx();await wireEditorAudio();
   if(!ED.audio16){asrUI('noaudio');if(S.capSrc==='voz'){ED.caps=scriptCaps;renderEditor()}}
   else if(store.get('asrReady',false))startASR();else asrUI('idle');
 }
 function closeEditor(){ev.pause();stopPrev();editorOpen=false;job++;$('#editor').hidden=true}
 function drawPreview(){
   const W=pv.width,H=pv.height;
-  if(drawPGL(ev,ED.look,ED.mirror,hairParams(ev)))pc.drawImage(pgl,0,0,W,H);else{pc.fillStyle='#111';pc.fillRect(0,0,W,H)}hairStatus();
+  if(drawPGL(ev,ED.look,ED.mirror,hairParams(ev)))paintFx(pc,pgl,ev.currentTime,W,H);else{pc.fillStyle='#111';pc.fillRect(0,0,W,H)}hairStatus();previewSfx();
   drawCaps(pc,ev.currentTime,W,H);
   const d=edDur();$('#eCur').textContent=fmt(ev.currentTime);if(!scrubbing)$('#eScrub').value=d?ev.currentTime/d*1000:0;
 }
@@ -781,7 +818,7 @@ ev.onplay=()=>{$('#pvPlay').hidden=true;startPrevMusic()};
 ev.onpause=()=>{$('#pvPlay').hidden=false;stopPrev()};
 ev.onended=()=>{$('#pvPlay').hidden=false;stopPrev()};
 ev.onseeked=()=>{if(!ev.paused)startPrevMusic()};
-$$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===b));['subs','music','voice','look','hair','text'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='hair')faceLandmarker()});
+$$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===b));['subs','fx','music','voice','look','hair','text'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='hair')faceLandmarker()});
 const chips=(arr,cur)=>arr.map(([id,n])=>`<button class="chip${cur===id?' on':''}" data-id="${id}">${esc(n)}</button>`).join('');
 function renderEditor(){
   $('#capSrc').innerHTML=chips([['voz','Lo que dije'],['guion','Mi guion']],S.capSrc);
@@ -791,7 +828,7 @@ function renderEditor(){
   $('#capPos').innerHTML=chips([['top','Arriba'],['mid','Centro'],['bot','Abajo']],S.capPos);
   $('#rCapSize').value=S.capSize;$('#lCapSize').textContent=pct(S.capSize);
   $('#rCapOff').value=S.capOff;$('#lCapOff').textContent=(S.capOff>0?'+':'')+S.capOff.toFixed(1)+' s';
-  $('#mCats').innerHTML=chips(CATS,S.mcat);
+  $('#mCats').innerHTML=chips(S.niche==='fe'?[CATS.find(c=>c[0]==='adoracion'),...CATS.filter(c=>c[0]!=='adoracion')]:CATS,S.mcat);
   const ic='<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
   const list=[{id:'none',name:'Sin música',desc:'Solo tu voz'},...(customBuf?[{id:'custom',name:customName,desc:'Tu canción'}]:[]),...TRACKS.filter(t=>t.cat===S.mcat)];
   $('#tracks').innerHTML=list.map(t=>`<button class="${S.track===t.id?'on':''}" data-id="${t.id}"><span class="dot">${ic}</span><span><strong>${esc(t.name)}</strong><small>${esc(t.desc)}</small></span></button>`).join('');
@@ -842,13 +879,14 @@ $('#eExport').onclick=async()=>{
   try{r=new MediaRecorder(ms,mime?{mimeType:mime,videoBitsPerSecond:12e6,audioBitsPerSecond:192e3}:{})}catch(e){r=new MediaRecorder(ms)}
   const chunks=[];r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   let stopM=()=>{},alive=true;keepAwake(true);
-  const paint=()=>{if(drawEGL(v,ED.look,ED.mirror,hairParams(v)))o.drawImage(egl,0,0,oc.width,oc.height);drawCaps(o,v.currentTime,oc.width,oc.height)};
+  const paint=()=>{if(drawEGL(v,ED.look,ED.mirror,hairParams(v)))paintFx(o,egl,v.currentTime,oc.width,oc.height);drawCaps(o,v.currentTime,oc.width,oc.height)};
   const frame=()=>{if(!alive)return;paint();$('#expBar i').style.width=Math.min(100,v.currentTime/D*100)+'%';requestAnimationFrame(frame)};
   const done=new Promise(res=>{r.onstop=res});
   v.onended=()=>{alive=false;stopM();setTimeout(()=>r.state!=='inactive'&&r.stop(),250)};
   o.fillStyle='#000';o.fillRect(0,0,oc.width,oc.height);r.start(500);
   try{await v.play()}catch(e){toast('No se pudo reproducir el video')}
-  stopM=playTrack(c,bus,S.track,0);frame();
+  stopM=playTrack(c,bus,S.track,0);const sb=c.createGain();sb.connect(dest);const t0a=c.currentTime-v.currentTime;
+  for(const e of ED.fx){if(e.s!=='none'&&e.t-(SFX_LEAD[e.s]||0)>=v.currentTime)sfx(c,sb,e.s,t0a+e.t,S.sfxVol)}frame();
   await done;cs.getTracks().forEach(x=>x.stop());chain.dispose();bus.disconnect();keepAwake(false);
   finalBlob=new Blob(chunks,{type:(r.mimeType||mime||'video/webm').split(';')[0]});
   if(finalURL)URL.revokeObjectURL(finalURL);finalURL=URL.createObjectURL(finalBlob);
@@ -862,6 +900,150 @@ $('#xShare').onclick=async()=>{const f=finalFile();
 $('#xSave').onclick=()=>{download();toast('Guardando video…')};
 $('#xEdit').onclick=()=>{$('#exp').hidden=true;$('#expVid').pause()};
 $('#xNew').onclick=()=>{$('#exp').hidden=true;$('#expVid').pause();closeEditor()};
+
+/* ---------- Plantillas ---------- */
+const NICHES=[['fe','Fe y reflexión','Devocionales, versículos, prédicas'],['negocios','Negocios y ventas','Productos, servicios, emprendimiento'],['educacion','Consejos y educación','Tips, tutoriales, explicaciones'],['motivacion','Motivación','Desarrollo personal, inspiración'],['vlog','Vlog y estilo de vida','Tu día, opiniones, experiencias'],['estilo','Cocina, belleza y fitness','Recetas, rutinas, demostraciones']];
+const TPL=[
+ {id:'reflexion',name:'Reflexión del día',desc:'Calma, piano y subtítulos suaves',n:['fe','motivacion','vlog'],track:'quietud',cap:['karaoke','mid'],filter:'calido',fx:['suave','pocos'],
+  script:'Hoy quiero compartirte una reflexión.\n\nA veces corremos tanto que se nos olvida detenernos a agradecer.\n\nTómate un minuto hoy para mirar todo lo que sí tienes.\n\nSi esto te habló, compártelo con alguien que lo necesite.'},
+ {id:'consejo',name:'Consejo rápido',desc:'Directo, con zooms y ritmo',n:['educacion','negocios','estilo'],track:'pasos',cap:['pop','mid'],filter:'natural',fx:['dinamico','normal'],
+  script:'¿Sabías que la mayoría comete este error?\n\nAquí va un consejo que te va a ahorrar tiempo.\n\nPrimero, decide qué es lo más importante. Segundo, hazlo antes que todo lo demás.\n\nGuárdalo para no olvidarlo y sígueme para más.'},
+ {id:'historia',name:'Mi historia',desc:'Emotivo, para testimonios',n:['fe','motivacion','vlog'],track:'testimonio',cap:['resalta','bot'],filter:'cine',fx:['suave','normal'],
+  script:'Nunca les había contado esto.\n\nHace unos años pasé por uno de los momentos más difíciles de mi vida.\n\nPero lo que aprendí ahí me cambió para siempre.\n\nSi estás pasando por algo parecido, quiero que sepas que sí se puede salir adelante.'},
+ {id:'motivacion',name:'Motivación',desc:'Épico, palabra por palabra',n:['motivacion','negocios','fe'],track:'victoria',cap:['palabra','mid'],filter:'vivo',fx:['dinamico','muchos'],
+  script:'Escúchame bien.\n\nNadie va a venir a hacerlo por ti.\n\nCada día que te levantas es una nueva oportunidad.\n\nHoy es el día. Empieza ahora.'},
+ {id:'producto',name:'Presenta tu producto',desc:'Profesional y con energía',n:['negocios','estilo'],track:'corporativo',cap:['pop','bot'],filter:'brillo',fx:['dinamico','normal'],
+  script:'¿Te ha pasado que…? Te entiendo.\n\nPor eso te presento esto.\n\nTe ayuda a ahorrar tiempo y es muy fácil de usar.\n\nEscríbeme hoy y aprovecha la promoción.'},
+ {id:'tutorial',name:'Tutorial paso a paso',desc:'Claro, con subtítulos en caja',n:['educacion','estilo','negocios'],track:'claro',cap:['caja','bot'],filter:'natural',fx:['dinamico','pocos'],
+  script:'Hoy te enseño a hacerlo en tres pasos.\n\nPaso uno: prepara todo lo que vas a necesitar.\n\nPaso dos: sigue el orden sin saltarte nada.\n\nPaso tres: revisa el resultado. ¡Así de fácil!'},
+ {id:'vlog',name:'Mi día',desc:'Alegre y natural',n:['vlog','estilo'],track:'soleado',cap:['minimal','bot'],filter:'calido',fx:['dinamico','normal'],
+  script:'Buenos días, vengan conmigo.\n\nHoy tengo un día lleno de cosas y les quiero mostrar cómo me organizo.\n\nLo primero siempre es un buen café.\n\nCuéntenme en los comentarios cómo empiezan su día.'},
+ {id:'receta',name:'Receta o demostración',desc:'Divertido y con ritmo',n:['estilo','vlog'],track:'positivo',cap:['pop','top'],filter:'vivo',fx:['dinamico','muchos'],
+  script:'Esta receta es facilísima y queda deliciosa.\n\nSolo necesitas cinco ingredientes.\n\nMezclas, esperas unos minutos y listo.\n\nGuárdala para cuando la quieras preparar.'},
+ {id:'versiculo',name:'Versículo del día',desc:'Luminoso, con coro y campanas',n:['fe'],pack:1,track:'gloria',cap:['caja','mid'],filter:'dorado',fx:['suave','pocos'],
+  script:'El versículo de hoy es para ti.\n\n(Escribe aquí el versículo y la cita.)\n\nDios conoce lo que estás viviendo y no te ha soltado.\n\nGuárdalo y compártelo con alguien que necesite leerlo hoy.'},
+ {id:'devocional',name:'Devocional',desc:'Piano y cuerdas, muy suave',n:['fe'],pack:1,track:'presencia',cap:['karaoke','bot'],filter:'calido',fx:['suave','pocos'],
+  script:'Buenos días. Antes de empezar tu día, regálate este momento.\n\nHoy quiero hablarte de la paz que no depende de las circunstancias.\n\nCuando todo alrededor se mueve, Él sigue firme.\n\nQue tengas un día bendecido.'},
+ {id:'predica',name:'Prédica corta',desc:'Épico, con fuerza',n:['fe'],pack:1,track:'rey',cap:['pop','mid'],filter:'cine',fx:['suave','normal'],
+  script:'Hay una verdad que tienes que escuchar hoy.\n\nNo importa cuántas veces hayas caído.\n\nLo que define tu historia no es tu caída, es que te levantes.\n\nY no te levantas solo.'},
+ {id:'anuncio',name:'Anuncio de la iglesia',desc:'Alegre e invitador',n:['fe'],pack:1,track:'aleluya',cap:['resalta','bot'],filter:'brillo',fx:['dinamico','normal'],
+  script:'¡Tenemos una noticia especial!\n\nEste domingo te esperamos para una reunión que no te puedes perder.\n\nTrae a tu familia y a tus amigos.\n\nTe esperamos con los brazos abiertos.'},
+ {id:'oracion',name:'Oración',desc:'Coro suave, íntimo',n:['fe'],pack:1,track:'noche',cap:['minimal','mid'],filter:'calido',fx:['suave','pocos'],
+  script:'Quiero orar contigo en este momento.\n\nSeñor, gracias por este día y por cada persona que está escuchando.\n\nDales paz, fuerzas y esperanza.\n\nAmén.'},
+ {id:'invitacion',name:'Invitación al culto',desc:'Con ritmo y alegría',n:['fe'],pack:1,track:'fe',cap:['pop','mid'],filter:'vivo',fx:['dinamico','normal'],
+  script:'¿Qué vas a hacer este fin de semana?\n\nTe invito a acompañarnos.\n\nVa a haber música, una palabra para tu vida y un lugar para ti.\n\n¡No faltes!'}];
+const ICON_TPL='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+let tplNiche='';
+function renderTpl(){
+  const n=tplNiche||S.niche||'';
+  $('#tNiches').innerHTML=chips([['','Todas'],...NICHES.map(x=>[x[0],x[1]])],n);
+  const list=TPL.filter(t=>n==='fe'?true:!t.pack).sort((a,b)=>(b.n.includes(n)-a.n.includes(n))||(b.pack||0)-(a.pack||0));
+  const shown=n?list.filter(t=>t.n.includes(n)):list,more=n?list.filter(t=>!t.n.includes(n)):[];
+  const card=t=>{const tr=TRACKS.find(x=>x.id===t.track);return`<button class="tcard${S.tpl===t.id?' on':''}" data-id="${t.id}"><strong>${esc(t.name)}</strong><small>${esc(t.desc)}</small><span>${esc(tr?tr.name:'')} · ${t.fx[0]==='suave'?'efectos suaves':'efectos dinámicos'}</span></button>`};
+  $('#tList').innerHTML=(n==='fe'?'<p class="tsec">Paquete Fe y reflexión</p>'+list.filter(t=>t.pack).map(card).join('')+'<p class="tsec">Generales</p>'+list.filter(t=>!t.pack).map(card).join(''):shown.map(card).join('')+(more.length?'<p class="tsec">Más plantillas</p>'+more.map(card).join(''):''));
+  const cur=TPL.find(t=>t.id===S.tpl);$('#tUse').hidden=!cur;if(cur)$('#tUse').textContent='Usar el guion de ejemplo de «'+cur.name+'»';
+}
+function applyTpl(id){
+  const t=TPL.find(x=>x.id===id);if(!t)return;
+  Object.assign(S,{tpl:id,track:t.track,mcat:(TRACKS.find(x=>x.id===t.track)||{}).cat||S.mcat,capStyle:t.cap[0],capPos:t.cap[1],filter:t.filter,fxOn:true,fxStyle:t.fx[0],fxDens:t.fx[1]});save();
+  $$('#filters button').forEach(x=>x.classList.toggle('on',x.dataset.id===S.filter));renderTpl();toast('Plantilla «'+t.name+'» lista: música, subtítulos, filtro y efectos');
+}
+$('#bTpl').onclick=()=>{tplNiche='';renderTpl();openSheet('shTpl')};
+$('#tNiches').onclick=e=>{const b=e.target.closest('button[data-id]');if(b){tplNiche=b.dataset.id;if(b.dataset.id){S.niche=b.dataset.id;save()}renderTpl()}};
+$('#tList').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)applyTpl(b.dataset.id)};
+$('#tUse').onclick=()=>{const t=TPL.find(x=>x.id===S.tpl);if(!t)return;if(S.script.trim()&&S.script!==SAMPLE&&!confirm('¿Reemplazar tu guion actual por el de ejemplo?'))return;S.script=t.script;save();pos=0;renderScript();syncSheets();openSheet(null);toast('Guion de ejemplo listo: cámbialo a tu gusto')};
+function showWelcome(){$('#welcome').hidden=false;$('#wList').innerHTML=NICHES.map(([id,n,d])=>`<button data-id="${id}"><strong>${n}</strong><small>${d}</small></button>`).join('')+'<button data-id=""><strong>De todo un poco</strong><small>Muéstrame todas las plantillas</small></button>'}
+$('#wList').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.niche=b.dataset.id||'todo';save();$('#welcome').hidden=true;tplNiche=b.dataset.id;renderTpl();openSheet('shTpl')};
+
+/* ---------- Efectos y transiciones ---------- */
+const VFX=[['zoom','Acercar de golpe'],['zoomsuave','Acercamiento suave'],['flash','Destello'],['barrido','Barrido'],['sacudida','Sacudida'],['glitch','Glitch'],['luz','Luz cálida'],['fundido','Fundido'],['giro','Giro'],['pulso','Pulso']];
+const SFX=[['none','Sin sonido'],['whoosh','Whoosh'],['swoosh','Swoosh rápido'],['pop','Pop'],['impacto','Impacto'],['subida','Subida'],['click','Clic de cámara'],['brillo','Brillo'],['glitch','Glitch'],['campana','Campanita']];
+const FXPAL={suave:[['zoomsuave','whoosh'],['luz','brillo'],['pulso','none'],['zoomsuave','whoosh'],['fundido','campana'],['luz','none']],
+ dinamico:[['zoom','swoosh'],['barrido','whoosh'],['zoom','pop'],['flash','click'],['sacudida','impacto'],['zoom','swoosh'],['glitch','glitch'],['giro','whoosh'],['pulso','pop']]};
+const SFX_LEAD={whoosh:.28,swoosh:.12,subida:.9};
+let fxId=0;
+function detectPauses(a){
+  if(!a)return[];const N=320,fr=[];for(let i=0;i+N<=a.length;i+=N){let s=0;for(let j=i;j<i+N;j++)s+=a[j]*a[j];fr.push(Math.sqrt(s/N))}
+  if(fr.length<20)return[];const so=[...fr].sort((x,y)=>x-y),floor=so[Math.floor(so.length*.1)],thr=Math.max(floor*4,so[Math.floor(so.length*.6)]*.3,.004);
+  const out=[];let run=0;fr.forEach((e,i)=>{if(e<thr)run++;else{if(run>=14&&i-run>5)out.push(i*.02);run=0}});return out;
+}
+function autoFx(){
+  if(!S.fxOn)return[];
+  const D=ED.dur,gap={pocos:7,normal:4.5,muchos:2.8}[S.fxDens]||4.5,pal=FXPAL[S.fxStyle]||FXPAL.dinamico;
+  let c=ED.pauses&&ED.pauses.length?ED.pauses:(ED.caps.length?ED.caps:ED.scriptCaps).filter((k,i,a)=>i&&/[.,;:!?…]$/.test(a[i-1].words[a[i-1].words.length-1].w)).map(k=>k.s);
+  const pick=[];let last=-99;for(const t of c){if(t<1.2||t>D-1)continue;if(t-last>=gap){pick.push(t);last=t}}
+  const full=[];let prev=0;for(const t of [...pick,D]){while(t-prev>gap*1.9&&prev+gap<D-1){prev+=gap;full.push(prev)}if(t<D)full.push(t);prev=t}
+  return full.sort((a,b)=>a-b).map((t,i)=>({id:++fxId,t:+t.toFixed(2),v:pal[i%pal.length][0],s:pal[i%pal.length][1]}));
+}
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+function fxState(t){
+  const st={s:1,dx:0,dy:0,rot:0,blur:0,flash:0,dip:0,leak:0,glitch:0};let to=1,from=1,ts=0,dur=0;
+  for(const e of ED.fx){if(e.t>t+1.3)break;const k=t-e.t;
+    if(e.t<=t){if(e.v==='zoom'){to=to>1.01?1:1.13;from=to;dur=0}if(e.v==='zoomsuave'){from=to;to=to>1.01?1:1.1;ts=e.t;dur=1}}
+    if(e.v==='flash'&&k>-.06&&k<.4)st.flash=Math.max(st.flash,k<0?1+k/.06:1-k/.4);
+    if(e.v==='barrido'&&k>-.14&&k<.14){st.dx+=(k/.14)*.28;st.blur=Math.max(st.blur,1-Math.abs(k)/.14)}
+    if(e.v==='sacudida'&&k>=0&&k<.45){const a=(1-k/.45)*.018;st.dx+=Math.sin(k*70)*a;st.dy+=Math.cos(k*55)*a}
+    if(e.v==='glitch'&&k>=0&&k<.32)st.glitch=1-k/.32;
+    if(e.v==='luz'&&k>-.3&&k<1.1)st.leak=Math.max(st.leak,Math.sin(Math.PI*(k+.3)/1.4));
+    if(e.v==='fundido'&&k>-.25&&k<.25)st.dip=Math.max(st.dip,1-Math.abs(k)/.25);
+    if(e.v==='giro'&&k>-.16&&k<.28){const x=k<0?1+k/.16:1-k/.28;st.rot+=x*x*.1*(k<0?-1:1);st.s*=1+x*.12}
+    if(e.v==='pulso'&&k>=0&&k<.5)st.s*=1+.05*Math.sin(Math.PI*k/.5)}
+  st.s*=dur?from+(to-from)*ease(Math.min(1,Math.max(0,(t-ts)/dur))):to;
+  if(st.dx||st.dy||st.rot)st.s*=1.06;return st;
+}
+function paintFx(o,src,t,W,H){
+  const st=ED.fx.length?fxState(t):null;
+  if(!st){o.drawImage(src,0,0,W,H);return}
+  o.save();o.fillStyle='#000';o.fillRect(0,0,W,H);const cx=W/2,cy=H*.42;
+  o.translate(cx+st.dx*W,cy+st.dy*H);o.rotate(st.rot);o.scale(st.s,st.s);o.translate(-cx,-cy);
+  if(st.blur>.05){const b=st.blur*W*.04;for(let i=-2;i<=2;i++){o.globalAlpha=i?.18:.35;o.drawImage(src,i*b,0,W,H)}o.globalAlpha=1}else o.drawImage(src,0,0,W,H);
+  if(st.glitch>0){const seed=Math.floor(t*30);for(let i=0;i<7;i++){const r=Math.sin(seed*13.1+i*7.7)*43758.5,f=r-Math.floor(r),y=f*H,h=H*(.02+.06*((f*7)%1)),off=(((f*13)%1)-.5)*W*.3*st.glitch;
+      o.drawImage(src,0,y*src.height/H,src.width,h*src.height/H,off,y,W,h);o.globalCompositeOperation='screen';o.globalAlpha=.3*st.glitch;o.fillStyle=i%2?'#ff2d6f':'#22e4ff';o.fillRect(off,y,W,h);o.globalCompositeOperation='source-over';o.globalAlpha=1}
+    o.globalCompositeOperation='lighter';o.globalAlpha=.18*st.glitch;o.drawImage(src,W*.02,0,W,H);o.globalCompositeOperation='source-over';o.globalAlpha=1}
+  o.restore();
+  if(st.leak>0){o.save();o.globalCompositeOperation='screen';o.globalAlpha=st.leak*.55;const g=o.createRadialGradient(W*.15,H*.2,0,W*.15,H*.2,W*1.1);g.addColorStop(0,'#ffb347');g.addColorStop(.4,'rgba(255,120,60,.6)');g.addColorStop(1,'rgba(255,80,40,0)');o.fillStyle=g;o.fillRect(0,0,W,H);o.restore()}
+  if(st.flash>0){o.fillStyle=`rgba(255,255,255,${(st.flash*.85).toFixed(3)})`;o.fillRect(0,0,W,H)}
+  if(st.dip>0){o.fillStyle=`rgba(0,0,0,${(st.dip*.92).toFixed(3)})`;o.fillRect(0,0,W,H)}
+}
+function sfx(c,out,kind,t,vol){
+  const g=c.createGain();g.gain.value=vol;g.connect(out);
+  const nz=(dur)=>{const n=c.createBufferSource();n.buffer=noise(c);n.start(t,Math.random()*.3);n.stop(t+dur);return n};
+  const f=(type,fr,q)=>{const x=c.createBiquadFilter();x.type=type;x.frequency.value=fr;if(q)x.Q.value=q;return x};
+  const env=(node,a,p,d,at=t)=>{node.gain.setValueAtTime(.0001,at);node.gain.exponentialRampToValueAtTime(p,at+a);node.gain.exponentialRampToValueAtTime(.0001,at+a+d)};
+  const tone=(type,f0,f1,d,p,at=t)=>{const o=c.createOscillator(),e=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,at);if(f1)o.frequency.exponentialRampToValueAtTime(f1,at+d);env(e,.003,p,d,at);o.connect(e).connect(g);o.start(at);o.stop(at+d+.05)};
+  if(kind==='whoosh'||kind==='swoosh'){const L=kind==='whoosh'?.55:.25,s0=t-SFX_LEAD[kind],bp=f('bandpass',300,1.2),e=c.createGain();bp.frequency.setValueAtTime(300,s0);bp.frequency.exponentialRampToValueAtTime(kind==='whoosh'?2800:4500,s0+L*.55);bp.frequency.exponentialRampToValueAtTime(700,s0+L);
+    e.gain.setValueAtTime(.0001,s0);e.gain.exponentialRampToValueAtTime(.7,s0+L*.55);e.gain.exponentialRampToValueAtTime(.0001,s0+L);const n=c.createBufferSource();n.buffer=noise(c);n.connect(bp).connect(e).connect(g);n.start(s0);n.stop(s0+L+.05)}
+  else if(kind==='pop'){tone('sine',700,180,.1,.6);const e=c.createGain();env(e,.001,.25,.03);nz(.05).connect(f('highpass',3000)).connect(e).connect(g)}
+  else if(kind==='impacto'){tone('sine',130,38,.6,.9);const e=c.createGain();env(e,.002,.5,.35);nz(.4).connect(f('lowpass',900)).connect(e).connect(g)}
+  else if(kind==='subida'){const s0=t-.9,bp=f('bandpass',400,2),e=c.createGain();bp.frequency.setValueAtTime(300,s0);bp.frequency.exponentialRampToValueAtTime(6000,t);e.gain.setValueAtTime(.0001,s0);e.gain.exponentialRampToValueAtTime(.6,t);e.gain.exponentialRampToValueAtTime(.0001,t+.08);const n=c.createBufferSource();n.buffer=noise(c);n.connect(bp).connect(e).connect(g);n.start(s0);n.stop(t+.12)}
+  else if(kind==='click'){[0,.045].forEach(d=>{const e=c.createGain();env(e,.001,.5,.03,t+d);nz(.05).connect(f('bandpass',3200,1.5)).connect(e).connect(g)})}
+  else if(kind==='brillo'){[0,.06,.12,.2].forEach((d,i)=>tone('sine',[2093,2637,3136,4186][i],0,.5,.12,t+d))}
+  else if(kind==='glitch'){for(let i=0;i<8;i++)tone('square',[90,1200,300,2400,150,800,60,1800][i],0,.03,.12,t+i*.032)}
+  else if(kind==='campana'){tone('sine',1568,0,1.6,.25);tone('sine',1568*2.76,0,.6,.06)}
+}
+function renderFx(){
+  $('#tFx .sw').classList.toggle('on',S.fxOn);
+  $('#fxStyle').innerHTML=chips([['suave','Suave'],['dinamico','Dinámico']],S.fxStyle);
+  $('#fxDens').innerHTML=chips([['pocos','Pocos'],['normal','Normal'],['muchos','Muchos']],S.fxDens);
+  $('#rSfx').value=S.sfxVol;$('#lSfx').textContent=pct(S.sfxVol);
+  const opt=(arr,v)=>arr.map(([id,n])=>`<option value="${id}"${id===v?' selected':''}>${esc(n)}</option>`).join('');
+  $('#fxList').innerHTML=ED.fx.length?ED.fx.map(e=>`<div class="fxrow" data-id="${e.id}"><button class="fxt" data-a="go">${fmt(e.t)}</button><select data-a="v" aria-label="Efecto visual">${opt(VFX,e.v)}</select><select data-a="s" aria-label="Sonido">${opt(SFX,e.s)}</select><button class="fxdel" data-a="del" aria-label="Quitar efecto">×</button></div>`).join(''):'<span class="note">No hay efectos en este video. Toca «Volver a detectar» o agrega uno.</span>';
+}
+$('#tFx').onclick=()=>{S.fxOn=!S.fxOn;save();ED.fx=autoFx();renderFx()};
+pick('#fxStyle',v=>{S.fxStyle=v;ED.fx=autoFx();renderFx()});
+pick('#fxDens',v=>{S.fxDens=v;ED.fx=autoFx();renderFx()});
+$('#fxRedo').onclick=()=>{const was=S.fxOn;S.fxOn=true;ED.fx=autoFx();S.fxOn=was||true;save();renderFx();toast(ED.fx.length+' efectos colocados en las pausas de tu voz')};
+$('#fxAdd').onclick=()=>{const t=+ev.currentTime.toFixed(2),pal=FXPAL[S.fxStyle]||FXPAL.dinamico,p=pal[ED.fx.length%pal.length];ED.fx.push({id:++fxId,t,v:p[0],s:p[1]});ED.fx.sort((a,b)=>a.t-b.t);renderFx();toast('Efecto agregado en '+fmt(t))};
+$('#rSfx').oninput=e=>{S.sfxVol=+e.target.value;save();$('#lSfx').textContent=pct(S.sfxVol)};
+$('#fxList').onchange=e=>{const r=e.target.closest('.fxrow');if(!r)return;const fx=ED.fx.find(x=>x.id==r.dataset.id);if(!fx)return;fx[e.target.dataset.a]=e.target.value;ev.currentTime=Math.max(0,fx.t-1);ac().resume();ev.play()};
+$('#fxList').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const r=b.closest('.fxrow'),fx=ED.fx.find(x=>x.id==r.dataset.id);if(!fx)return;
+  if(b.dataset.a==='del'){ED.fx=ED.fx.filter(x=>x!==fx);renderFx()}else{ev.currentTime=Math.max(0,fx.t-1);ac().resume();ev.play()}};
+let sfxFired=new Set(),sfxLast=0;
+function previewSfx(){
+  const cur=ev.currentTime;if(ev.paused||cur<sfxLast-.05){sfxFired.clear()}sfxLast=cur;if(ev.paused)return;
+  const c=ac();for(const e of ED.fx){if(e.s==='none'||sfxFired.has(e.id))continue;const st=e.t-(SFX_LEAD[e.s]||0);
+    if(st>=cur-.05&&st<=cur+.12){sfxFired.add(e.id);sfx(c,c.destination,e.s,c.currentTime+Math.max(0,st-cur)+(SFX_LEAD[e.s]||0),S.sfxVol)}}
+}
 
 /* ---------- Hojas: guion y belleza ---------- */
 const openSheet=id=>{$$('.sheet').forEach(s=>s.classList.toggle('open',s.id===id));$('#scrim').classList.toggle('on',!!id)};
@@ -898,12 +1080,13 @@ $('#fScript').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
 
 /* ---------- Inicio ---------- */
 if(!TRACKS.some(t=>t.id===S.track)&&S.track!=='none')S.track='quietud';
-if(!CATS.some(c=>c[0]===S.mcat))S.mcat='reflexion';
+if(!CATS.some(c=>c[0]===S.mcat))S.mcat='calma';
 $('#filters').innerHTML=FILTERS.map(([id,n])=>`<button data-id="${id}" class="${S.filter===id?'on':''}">${n}</button>`).join('');
 $('#filters').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.filter=b.dataset.id;save();$$('#filters button').forEach(x=>x.classList.toggle('on',x===b));b.scrollIntoView({inline:'center',behavior:'smooth',block:'nearest'})};
 requestAnimationFrame(()=>$('#filters .on')?.scrollIntoView({inline:'center',block:'nearest'}));
 addEventListener('resize',layoutP);
-renderScript();syncSheets();startCam();requestAnimationFrame(loop);
+renderScript();syncSheets();startCam();requestAnimationFrame(loop);if(!S.niche)showWelcome();
+if(location.search.includes('debug'))window.__lumi={ED,ev};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
