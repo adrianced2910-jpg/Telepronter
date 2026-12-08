@@ -1,5 +1,14 @@
 # Lumi Cam
 
-Cámara con teleprompter para grabarte con la cámara frontal mientras lees tu guion, con filtros de belleza, filtros de color, subtítulos animados y música libre de derechos. Exporta videos verticales 1080×1920 listos para TikTok, Instagram y Facebook.
+Cámara con teleprompter para grabarte con la cámara frontal mientras lees tu guion.
 
-App web instalable (PWA): ábrela desde su enlace https y agrégala a la pantalla de inicio.
+- Teleprompter junto al lente (texto escrito o PDF)
+- Subtítulos animados con lo que dijiste de verdad (reconocimiento de voz Whisper dentro del teléfono)
+- Más de 40 pistas de música compuestas en la app, sin derechos de autor, por tipo de video (reflexión, adoración, predicación, testimonio, motivación y más)
+- Mejora de voz: quitar ruido (RNNoise), sonido de estudio, iglesia o podcast, nivelar volumen
+- Filtros y belleza editables después de grabar
+- Exporta videos verticales 1080×1920 para TikTok, Instagram y Facebook
+
+App web instalable: ábrela en https://adrianced2910-jpg.github.io/telepronter/ y agrégala a la pantalla de inicio.
+
+Librerías incluidas en `lib/`: Transformers.js (Apache-2.0) y web-noise-suppressor con RNNoise (MIT/BSD).
