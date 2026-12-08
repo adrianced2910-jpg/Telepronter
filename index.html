@@ -193,6 +193,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:30px}
   <div id="tList" class="tgrid"></div>
   <button class="btn" id="tUse" hidden style="width:100%;margin-top:12px"></button>
   <span class="note" style="margin-top:8px">Cada plantilla prepara la música, los subtítulos, el filtro y los efectos. Todo se puede cambiar después en el editor.</span>
+  <span class="note" style="margin-top:6px;opacity:.6">Lumi Cam versión 5</span>
 </div>
 <div id="welcome" hidden>
   <div class="wbox">
@@ -1087,7 +1088,7 @@ requestAnimationFrame(()=>$('#filters .on')?.scrollIntoView({inline:'center',blo
 addEventListener('resize',layoutP);
 renderScript();syncSheets();startCam();requestAnimationFrame(loop);if(!S.niche)showWelcome();
 if(location.search.includes('debug'))window.__lumi={ED,ev};
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}
 }
 </script>
 </body>
