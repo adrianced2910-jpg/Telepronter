@@ -205,7 +205,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:30px}
   </div>
   <div class="pvwrap"><canvas id="pv" width="540" height="960"></canvas><div id="pvPlay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
   <div class="scrub"><span id="eCur">0:00</span><input type="range" id="eScrub" min="0" max="1000" value="0"><span id="eDur">0:00</span></div>
-  <div class="tabs"><button class="tab on" data-t="subs">Subtítulos</button><button class="tab" data-t="music">Música</button><button class="tab" data-t="voice">Voz</button><button class="tab" data-t="look">Imagen</button><button class="tab" data-t="text">Texto</button></div>
+  <div class="tabs"><button class="tab on" data-t="subs">Subtítulos</button><button class="tab" data-t="music">Música</button><button class="tab" data-t="voice">Voz</button><button class="tab" data-t="look">Imagen</button><button class="tab" data-t="hair">Cabello</button><button class="tab" data-t="text">Texto</button></div>
   <div class="panel" id="p-subs">
     <div class="field"><label>Qué texto mostrar</label><div class="chips" id="capSrc"></div></div>
     <div class="card" id="asrCard" hidden><p id="asrMsg"></p><div class="bar" id="asrBar" hidden><i></i></div><button class="btn pri" id="asrGo" hidden>Crear subtítulos de mi voz</button></div>
@@ -237,6 +237,12 @@ input[type=range]{width:100%;accent-color:var(--y);height:30px}
     <div class="field"><label>Iluminar rostro <b id="leLight"></b></label><input type="range" id="reLight" min="0" max="1" step=".01"></div>
     <div class="field"><label>Tono cálido de piel <b id="leWarm"></b></label><input type="range" id="reWarm" min="0" max="1" step=".01"></div>
     <div class="field"><label>Nitidez <b id="leSharp"></b></label><input type="range" id="reSharp" min="0" max="1" step=".01"></div>
+  </div>
+  <div class="panel" id="p-hair" hidden>
+    <div class="field"><label>Rellenar entradas y frente <b id="lHair"></b></label><input type="range" id="rHair" min="0" max="1" step=".01"></div>
+    <div class="card"><p style="display:flex;gap:10px;align-items:center"><i id="hairSw" hidden style="width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #fff"></i><span id="hairMsg">Sube la cantidad para empezar.</span></p></div>
+    <div class="field"><label>Tono del cabello</label><div class="chips" id="hTones"></div></div>
+    <span class="note">Funciona como las fibras o polvos capilares: baja un poco la línea del cabello con textura de pelo y tu mismo color. Para que se vea natural, usa poquito (entre 20% y 50%) y mira el video con play. Se ve mejor de frente y con buena luz.</span>
   </div>
   <div class="panel" id="p-text" hidden>
     <span class="note" style="margin:6px 0 4px">Corrige cualquier palabra de los subtítulos.</span>
@@ -272,7 +278,7 @@ Cuando sientas que no puedes más, recuerda que no estás solo. Dios no se ha ol
 
 Si esta reflexión te bendijo, compártela con alguien que la necesite hoy, y sígueme para más.`;
 const S=Object.assign({script:SAMPLE,speed:5,font:30,mirror:true,filter:'natural',timer:3,beauty:'natural',bv:{smooth:.4,light:.25,warm:.1,sharp:.2},showP:true,
-  capOn:true,capStyle:'pop',capPos:'mid',capSize:1,capOff:0,capSrc:'voz',track:'quietud',mcat:'reflexion',mvol:.3,vvol:1,vpre:'estudio',vden:true,vlev:true},store.get('s',{}));
+  capOn:true,capStyle:'pop',capPos:'mid',capSize:1,capOff:0,capSrc:'voz',track:'quietud',mcat:'reflexion',mvol:.3,vvol:1,vpre:'estudio',vden:true,vlev:true,hairAmt:0,hairTone:'auto'},store.get('s',{}));
 const save=()=>store.set('s',S);
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -288,11 +294,35 @@ const FILTERS=[['original','Original',{}],['natural','Natural',{co:1.04,sa:1.06,
 const BEAUTY=[['off','Apagado',{smooth:0,light:0,warm:0,sharp:0}],['natural','Natural',{smooth:.4,light:.25,warm:.1,sharp:.2}],['suave','Suave',{smooth:.65,light:.4,warm:.2,sharp:.15}],['glam','Glam',{smooth:.9,light:.6,warm:.3,sharp:.1}]];
 const VS=`attribute vec2 a;uniform vec4 cr;uniform float mir;varying vec2 v;varying vec2 q;
 void main(){q=a*.5+.5;vec2 t=vec2(q.x,1.-q.y);if(mir>.5)t.x=1.-t.x;v=cr.xy+t*cr.zw;gl_Position=vec4(a,0.,1.);}`;
-const FS=`precision mediump float;varying vec2 v;varying vec2 q;uniform sampler2D tx;uniform vec2 px;
+const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v;varying vec2 q;uniform sampler2D tx;uniform vec2 px;
+uniform float hr,hA,hK,hF,hW,ht,hst;uniform vec3 hc,hk,hs;uniform vec2 hC,hU,hO,ts;
 uniform float sm,li,wa,sp,ex,co,sa,te,ti,fa,vi,mo;uniform vec3 sh,hi;const vec3 L=vec3(.299,.587,.114);
 float skin(vec3 c){float y=dot(c,L);float cb=-.1687*c.r-.3313*c.g+.5*c.b+.5;float cr=.5*c.r-.4187*c.g-.0813*c.b+.5;
 return smoothstep(.27,.31,cb)*(1.-smoothstep(.49,.53,cb))*smoothstep(.505,.54,cr)*(1.-smoothstep(.67,.71,cr))*smoothstep(.1,.22,y);}
-void main(){vec3 c=texture2D(tx,v).rgb;vec3 col=c;float m=skin(c);
+float hsh(vec2 p){p=mod(p,289.);return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1.,0.)),f.x),mix(hsh(i+vec2(0.,1.)),hsh(i+vec2(1.,1.)),f.x),f.y);}
+bool hairy(vec3 q){float dh=distance(q,hk);return dh<ht&&dh<distance(q,hs)*.55;}
+float skinW(vec3 q){float lq=dot(q,L),ls=dot(hs,L);vec2 cq=q.rg/max(q.r+q.g+q.b,.01),cs=hs.rg/max(hs.r+hs.g+hs.b,.01);return (1.-smoothstep(hst,hst*2.6,distance(cq,cs)))*smoothstep(ls*.35,ls*.6,lq)*(1.-smoothstep(ls*1.6,ls*1.9,lq));}
+bool skinny(vec3 q){float lq=dot(q,L),ls=dot(hs,L);vec2 cq=q.rg/max(q.r+q.g+q.b,.01),cs=hs.rg/max(hs.r+hs.g+hs.b,.01);return distance(cq,cs)<hst&&lq>ls*.55&&lq<ls*1.7&&!hairy(q);}
+void main(){vec3 c=texture2D(tx,v).rgb;
+if(hr>0.){vec2 P=v*ts,d=P-hC,rt=vec2(-hU.y,hU.x);float x=dot(d,rt),y=dot(d,hU),yl=y+hK*x*x;
+float zone=(1.-smoothstep(.55*hW,.78*hW,abs(x)))*(1.-smoothstep(1.1*hF,1.5*hF,yl));
+float sw=zone>0.?skinW(c):0.;
+if(sw>.01){vec2 o=3./ts;float nb=skinW(texture2D(tx,v+vec2(o.x,0.)).rgb)+skinW(texture2D(tx,v-vec2(o.x,0.)).rgb)+skinW(texture2D(tx,v+vec2(0.,o.y)).rgb)+skinW(texture2D(tx,v-vec2(0.,o.y)).rgb);
+{float lo=-hA*.5*hF,fe=.14*hF;
+float nz=(vn(vec2(x*.12,3.))-.5)*.16*hF+(vn(P*.35)-.5)*.05*hF;
+float a=smoothstep(lo-fe,lo+fe,yl+nz)*zone*hr*min(1.,hA*3.)*sw*smoothstep(.8,2.2,nb);
+if(a>.003){vec2 dir=normalize(P-hO),sd=vec2(dot(P,vec2(dir.y,-dir.x)),dot(P,dir));
+float n=vn(vec2(sd.x*.35,sd.y*.03))*.4+vn(vec2(sd.x*.9,sd.y*.07))*.35+vn(P*.04)*.25;
+vec3 hq=texture2D(tx,(P+hU*(max(0.,-yl)+.4*hF))/ts).rgb;vec3 base=hairy(hq)?mix(hq,hk,.4):hk;base=mix(base,hc,.35);
+float sl=clamp(dot(c,L)/max(dot(hs,L),.05),.75,1.15);
+c=mix(c,base*(.86+.28*n)*sl,clamp(a*(.85+.15*n),0.,.9));}}}}
+vec3 col=c;float m=skin(c);
 if(sm+sp>.001){vec3 s=c;float w=1.;
 for(int i=0;i<8;i++){float a=float(i)*.7854;
 vec3 s1=texture2D(tx,v+vec2(cos(a),sin(a))*px*4.).rgb;float w1=exp(-dot(s1-c,s1-c)*70.);
@@ -311,8 +341,8 @@ function makeGL(canvas){
   const aLoc=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(aLoc);gl.vertexAttribPointer(aLoc,2,gl.FLOAT,false,0,0);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));
-  const U={};['cr','mir','px','sm','li','wa','sp','ex','co','sa','te','ti','fa','vi','mo','sh','hi'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
-  return (src,look,mirror)=>{
+  const U={};['cr','mir','px','sm','li','wa','sp','ex','co','sa','te','ti','fa','vi','mo','sh','hi','hr','hA','hK','hF','hW','ht','hc','hk','hs','hst','hC','hU','hO','ts'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+  return (src,look,mirror,hair)=>{
     const vw=src.videoWidth,vh=src.videoHeight;if(!vw||src.readyState<2)return false;
     const va=vw/vh,oa=canvas.width/canvas.height;gl.viewport(0,0,canvas.width,canvas.height);
     try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src)}catch(e){return false}
@@ -321,6 +351,9 @@ function makeGL(canvas){
     const b=look.bv;gl.uniform1f(U.sm,b.smooth);gl.uniform1f(U.li,b.light);gl.uniform1f(U.wa,b.warm);gl.uniform1f(U.sp,b.sharp);
     const f=Object.assign({ex:1,co:1,sa:1,te:0,ti:0,fa:0,vi:0,mo:0,sh:[0,0,0],hi:[0,0,0]},(FILTERS.find(x=>x[0]===look.filter)||FILTERS[0])[2]);
     ['ex','co','sa','te','ti','fa','vi','mo'].forEach(k=>gl.uniform1f(U[k],f[k]));gl.uniform3fv(U.sh,f.sh);gl.uniform3fv(U.hi,f.hi);
+    gl.uniform2f(U.ts,vw,vh);
+    if(hair){gl.uniform1f(U.hr,.92);gl.uniform1f(U.hA,hair.A);gl.uniform1f(U.hK,hair.K);gl.uniform1f(U.hF,hair.Hf);gl.uniform1f(U.hW,hair.W);gl.uniform1f(U.ht,hair.thr);gl.uniform3fv(U.hc,hair.paint);gl.uniform3fv(U.hk,hair.detect);gl.uniform3fv(U.hs,hair.skin);gl.uniform1f(U.hst,hair.skinThr);
+      gl.uniform2fv(U.hC,hair.C);gl.uniform2fv(U.hU,hair.U);gl.uniform2fv(U.hO,hair.O)}else gl.uniform1f(U.hr,0);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return true;
   };
 }
@@ -647,8 +680,73 @@ async function prepAudio(blob){
   }catch(e){console.warn('audio',e)}
 }
 
+/* ---------- Cabello: relleno de entradas con el color de tu pelo ---------- */
+const HAIR_TONES=[['auto','Automático'],['negro','Negro',[.07,.06,.06]],['oscuro','Castaño oscuro',[.16,.11,.08]],['castano','Castaño',[.28,.19,.12]],['claro','Castaño claro',[.42,.31,.2]],['rubio','Rubio',[.62,.5,.32]],['canoso','Canoso',[.55,.54,.52]]];
+let FL=null,flP=null,flTs=0;
+const face={ok:false,t:0,seen:0,p:null,col:null,colT:0,thr:.2,err:false,skin:null,skinThr:.15};
+function faceLandmarker(){
+  if(flP)return flP;
+  flP=(async()=>{const {FilesetResolver,FaceLandmarker}=await import('./lib/mediapipe/vision_bundle.mjs');
+    const fs=await FilesetResolver.forVisionTasks(new URL('lib/mediapipe/',location.href).href);
+    const mk=d=>FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:new URL('lib/mediapipe/face_landmarker.task',location.href).href,delegate:d},runningMode:'VIDEO',numFaces:1});
+    try{FL=await mk('GPU')}catch(e){FL=await mk('CPU')}return FL})().catch(e=>{console.warn('face',e);face.err=true;return null});
+  return flP;
+}
+const isSkin=(r,g,b)=>{const y=.299*r+.587*g+.114*b,cb=-.1687*r-.3313*g+.5*b+.5,cr=.5*r-.4187*g-.0813*b+.5;return cb>.29&&cb<.51&&cr>.52&&cr<.69&&y>.16};
+const hcv=document.createElement('canvas'),hcx=hcv.getContext('2d',{willReadFrequently:true});
+function sampleHair(v,n){
+  const ch=200,cw=Math.round(ch*v.videoWidth/v.videoHeight),k=ch/v.videoHeight;hcv.width=cw;hcv.height=ch;hcx.drawImage(v,0,0,cw,ch);
+  const d=hcx.getImageData(0,0,cw,ch).data,rt=[-n.U[1],n.U[0]];
+  const at=(a,b)=>{const x=Math.round((n.C[0]+rt[0]*a*n.W+n.U[0]*b*n.Hf)*k),y=Math.round((n.C[1]+rt[1]*a*n.W+n.U[1]*b*n.Hf)*k);if(x<0||y<0||x>=cw||y>=ch)return null;const i=(y*cw+x)*4;return[d[i]/255,d[i+1]/255,d[i+2]/255]};
+  const med=(px,j)=>{const a=px.map(p=>p[j]).sort((x,y)=>x-y);return a[a.length>>1]},M=px=>[med(px,0),med(px,1),med(px,2)];
+  const dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]),spread=(px,m)=>px.map(p=>dist(p,m)).sort((x,y)=>x-y)[px.length>>1];
+  const sk=[];for(let a=-.2;a<=.201;a+=.05)for(const b of[-.35,-.45,-.55,-.65]){const p=at(a,b);if(p)sk.push(p)}
+  if(sk.length<6)return;const skin=M(sk),chr=p=>{const t=Math.max(.01,p[0]+p[1]+p[2]);return[p[0]/t,p[1]/t]},cs=chr(skin);
+  const csd=sk.map(p=>{const c=chr(p);return Math.hypot(c[0]-cs[0],c[1]-cs[1])}).sort((x,y)=>x-y)[sk.length>>1];
+  face.skin=face.skin?face.skin.map((x,j)=>x*.6+skin[j]*.4):skin;face.skinThr=Math.min(.05,Math.max(.022,csd*3+.012));
+  const px=[];for(let a=-.4;a<=.401;a+=.05)for(const b of[.1,.25,.4,.55,.7]){const p=at(a,b);if(p&&dist(p,face.skin)>.15&&.299*p[0]+.587*p[1]+.114*p[2]<.85)px.push(p)}
+  if(px.length<6)return;
+  const m=M(px);face.col=face.col?face.col.map((x,j)=>x*.6+m[j]*.4):m;face.thr=Math.min(.2,Math.max(.09,spread(px,m)*1.6+.05));
+}
+function faceTrack(v){
+  if(!FL){faceLandmarker();return null}
+  const now=performance.now();
+  if(now-face.t>60&&v.readyState>=2){face.t=now;flTs=Math.max(Math.round(now),flTs+1);
+    let r=null;try{r=FL.detectForVideo(v,flTs)}catch(e){}
+    const lm=r&&r.faceLandmarks&&r.faceLandmarks[0];
+    if(lm){const vw=v.videoWidth,vh=v.videoHeight,P=i=>[lm[i].x*vw,lm[i].y*vh],p10=P(10),p152=P(152),p168=P(168),p234=P(234),p454=P(454);
+      let ux=p10[0]-p152[0],uy=p10[1]-p152[1];const ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;
+      const W=Math.hypot(p454[0]-p234[0],p454[1]-p234[1]),Hf=Math.hypot(p10[0]-p168[0],p10[1]-p168[1]);
+      const rx=-uy,ry=ux,loc=q=>{const dx=q[0]-p10[0],dy=q[1]-p10[1];return[dx*rx+dy*ry,dx*ux+dy*uy]},t1=loc(P(54)),t2=loc(P(284)),t3=loc(P(103)),t4=loc(P(332));
+      const K=Math.max(0,-(t1[1]+t2[1]+t3[1]+t4[1])/(t1[0]**2+t2[0]**2+t3[0]**2+t4[0]**2||1));
+      const n={C:p10,U:[ux,uy],O:[p168[0]-ux*.3*Hf,p168[1]-uy*.3*Hf],W,Hf,K};
+      if(face.p&&face.ok){const L=(a,b)=>Array.isArray(a)?a.map((x,i)=>x*.5+b[i]*.5):a*.5+b*.5;for(const key in n)n[key]=L(face.p[key],n[key])}
+      face.p=n;face.ok=true;face.seen=now;
+      if(!face.col||now-face.colT>1000){sampleHair(v,n);face.colT=now}
+    }else if(now-face.seen>600)face.ok=false;
+  }
+  return face.ok?face.p:null;
+}
+function hairParams(v){
+  if(!ED.hair||ED.hair.amt<=0)return null;
+  const f=faceTrack(v);if(!f)return null;
+  const tone=HAIR_TONES.find(t=>t[0]===ED.hair.tone),detect=face.col||(tone&&tone[2]);if(!detect)return null;
+  if(!face.skin)return null;return{C:f.C,U:f.U,O:f.O,A:ED.hair.amt,K:f.K,Hf:f.Hf,W:f.W,thr:face.col?face.thr:.24,detect,skin:face.skin,skinThr:face.skinThr,paint:tone&&tone[2]?tone[2]:detect};
+}
+let hairUIt=0;
+function hairStatus(){
+  const now=performance.now();if(now-hairUIt<500||$('#p-hair').hidden)return;hairUIt=now;
+  const m=$('#hairMsg'),sw=$('#hairSw');
+  if(face.err)m.textContent='No se pudo cargar el detector de rostro en este teléfono.';
+  else if(!FL)m.textContent='Cargando el detector de rostro…';
+  else if(!face.ok)m.textContent=ED.hair.amt>0?'Buscando tu rostro… colócate de frente en el video.':'Sube la cantidad para empezar.';
+  else if(face.col)m.textContent='Color de tu cabello reconocido.';
+  else m.textContent='No pude ver bien tu cabello. Elige el tono más parecido.';
+  sw.hidden=!face.col;if(face.col)sw.style.background=`rgb(${face.col.map(x=>Math.round(x*255)).join(',')})`;
+}
+
 /* ---------- Editor ---------- */
-const ED={blob:null,url:'',caps:[],scriptCaps:[],voiceCaps:null,dur:0,look:null,mirror:false,audio16:null,norm:1,asr:''};
+const ED={blob:null,url:'',caps:[],scriptCaps:[],voiceCaps:null,dur:0,look:null,mirror:false,audio16:null,norm:1,asr:'',hair:null};
 const ev=document.createElement('video');ev.playsInline=true;ev.setAttribute('playsinline','');
 const pv=$('#pv'),pc=pv.getContext('2d'),pgl=document.createElement('canvas');pgl.width=540;pgl.height=960;const drawPGL=makeGL(pgl);
 let stopPrev=()=>{},prevBus=null,evSrc=null,evChain=null;
@@ -659,7 +757,7 @@ async function wireEditorAudio(){
 }
 async function openEditor(blob,scriptCaps,look,mirror){
   if(ED.url)URL.revokeObjectURL(ED.url);job++;
-  Object.assign(ED,{blob,url:URL.createObjectURL(blob),scriptCaps,voiceCaps:null,dur:recDur,look,mirror});
+  Object.assign(ED,{blob,url:URL.createObjectURL(blob),scriptCaps,voiceCaps:null,dur:recDur,look,mirror,hair:{amt:S.hairAmt,tone:S.hairTone}});face.col=null;face.ok=false;face.p=null;if(S.hairAmt>0)faceLandmarker();
   ED.caps=S.capSrc==='voz'?[]:scriptCaps;
   ev.src=ED.url;ev.load();editorOpen=true;$('#editor').hidden=false;$('#pvPlay').hidden=false;
   ev.onloadedmetadata=()=>{if(ev.duration===Infinity){ev.currentTime=1e7;ev.ontimeupdate=()=>{ev.ontimeupdate=null;ev.currentTime=0.01}}else ev.currentTime=0.01};
@@ -671,7 +769,7 @@ async function openEditor(blob,scriptCaps,look,mirror){
 function closeEditor(){ev.pause();stopPrev();editorOpen=false;job++;$('#editor').hidden=true}
 function drawPreview(){
   const W=pv.width,H=pv.height;
-  if(drawPGL(ev,ED.look,ED.mirror))pc.drawImage(pgl,0,0,W,H);else{pc.fillStyle='#111';pc.fillRect(0,0,W,H)}
+  if(drawPGL(ev,ED.look,ED.mirror,hairParams(ev)))pc.drawImage(pgl,0,0,W,H);else{pc.fillStyle='#111';pc.fillRect(0,0,W,H)}hairStatus();
   drawCaps(pc,ev.currentTime,W,H);
   const d=edDur();$('#eCur').textContent=fmt(ev.currentTime);if(!scrubbing)$('#eScrub').value=d?ev.currentTime/d*1000:0;
 }
@@ -683,7 +781,7 @@ ev.onplay=()=>{$('#pvPlay').hidden=true;startPrevMusic()};
 ev.onpause=()=>{$('#pvPlay').hidden=false;stopPrev()};
 ev.onended=()=>{$('#pvPlay').hidden=false;stopPrev()};
 ev.onseeked=()=>{if(!ev.paused)startPrevMusic()};
-$$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===b));['subs','music','voice','look','text'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.t)});
+$$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===b));['subs','music','voice','look','hair','text'].forEach(t=>$('#p-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='hair')faceLandmarker()});
 const chips=(arr,cur)=>arr.map(([id,n])=>`<button class="chip${cur===id?' on':''}" data-id="${id}">${esc(n)}</button>`).join('');
 function renderEditor(){
   $('#capSrc').innerHTML=chips([['voz','Lo que dije'],['guion','Mi guion']],S.capSrc);
@@ -703,6 +801,7 @@ function renderEditor(){
   $('#rVvol').value=S.vvol;$('#lVvol').textContent=pct(S.vvol);
   if(ED.look){$('#eFilters').innerHTML=chips(FILTERS,ED.look.filter);$('#eBeauty').innerHTML=chips(BEAUTY,ED.look.beauty);
     [['Smooth','smooth'],['Light','light'],['Warm','warm'],['Sharp','sharp']].forEach(([k,p])=>{$('#re'+k).value=ED.look.bv[p];$('#le'+k).textContent=pct(ED.look.bv[p])})}
+  if(ED.hair){$('#rHair').value=ED.hair.amt;$('#lHair').textContent=ED.hair.amt>0?pct(ED.hair.amt):'Apagado';$('#hTones').innerHTML=chips(HAIR_TONES,ED.hair.tone)}
   $('#capList').innerHTML=ED.caps.length?ED.caps.map((c,i)=>`<div class="cap-row"><span>${fmt(c.s)}</span><input data-i="${i}" value="${esc(c.words.map(w=>w.w).join(' '))}"></div>`).join(''):'<span class="note">Todavía no hay subtítulos para este video.</span>';
 }
 const pick=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest('button[data-id]');if(b){fn(b.dataset.id);save();renderEditor()}};
@@ -714,6 +813,8 @@ pick('#vPre',v=>{S.vpre=v;wireEditorAudio()});
 pick('#eFilters',v=>ED.look.filter=v);
 pick('#eBeauty',v=>{ED.look.beauty=v;ED.look.bv={...BEAUTY.find(x=>x[0]===v)[2]}});
 [['Smooth','smooth'],['Light','light'],['Warm','warm'],['Sharp','sharp']].forEach(([k,p])=>$('#re'+k).oninput=e=>{ED.look.bv[p]=+e.target.value;ED.look.beauty='custom';$('#le'+k).textContent=pct(ED.look.bv[p]);$$('#eBeauty .chip').forEach(x=>x.classList.remove('on'))});
+pick('#hTones',v=>{ED.hair.tone=S.hairTone=v});
+$('#rHair').oninput=e=>{ED.hair.amt=S.hairAmt=+e.target.value;save();$('#lHair').textContent=ED.hair.amt>0?pct(ED.hair.amt):'Apagado';if(ED.hair.amt>0)faceLandmarker()};
 $('#tCaps').onclick=()=>{S.capOn=!S.capOn;save();renderEditor()};
 $('#tDen').onclick=()=>{S.vden=!S.vden;save();renderEditor();wireEditorAudio()};
 $('#tLev').onclick=()=>{S.vlev=!S.vlev;save();renderEditor();wireEditorAudio()};
@@ -741,7 +842,7 @@ $('#eExport').onclick=async()=>{
   try{r=new MediaRecorder(ms,mime?{mimeType:mime,videoBitsPerSecond:12e6,audioBitsPerSecond:192e3}:{})}catch(e){r=new MediaRecorder(ms)}
   const chunks=[];r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   let stopM=()=>{},alive=true;keepAwake(true);
-  const paint=()=>{if(drawEGL(v,ED.look,ED.mirror))o.drawImage(egl,0,0,oc.width,oc.height);drawCaps(o,v.currentTime,oc.width,oc.height)};
+  const paint=()=>{if(drawEGL(v,ED.look,ED.mirror,hairParams(v)))o.drawImage(egl,0,0,oc.width,oc.height);drawCaps(o,v.currentTime,oc.width,oc.height)};
   const frame=()=>{if(!alive)return;paint();$('#expBar i').style.width=Math.min(100,v.currentTime/D*100)+'%';requestAnimationFrame(frame)};
   const done=new Promise(res=>{r.onstop=res});
   v.onended=()=>{alive=false;stopM();setTimeout(()=>r.state!=='inactive'&&r.stop(),250)};
